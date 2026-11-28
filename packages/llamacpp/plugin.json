@@ -1,0 +1,23 @@
+{
+  "manifestVersion": 1,
+  "id": "llamacpp",
+  "name": "llama.cpp",
+  "version": "1.1.0",
+  "description": "启动 llama-server、配置 GGUF 推理参数，并在 Kano 内流式聊天。",
+  "author": "Kano",
+  "homepage": "https://github.com/ggml-org/llama.cpp",
+  "engines": {
+    "kano": "^1.0.4",
+    "pluginSdk": "^1.2.0"
+  },
+  "runtime": {
+    "entry": "./dist/entry.js",
+    "style": "./dist/style.css"
+  },
+  "permissions": {
+    "storage": true,
+    "shell": ["openExternal"],
+    "http": true
+  },
+  "keywords": ["kano-plugin", "llamacpp", "gguf", "chatbot"]
+}

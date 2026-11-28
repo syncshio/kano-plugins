@@ -1,0 +1,25 @@
+{
+  "manifestVersion": 1,
+  "id": "comfyui",
+  "name": "ComfyUI",
+  "version": "1.2.0",
+  "description": "基于节点的 Stable Diffusion GUI，强大且灵活的工作流系统",
+  "author": "comfyanonymous",
+  "homepage": "https://github.com/comfyanonymous/ComfyUI",
+  "engines": {
+    "kano": "^1.0.4",
+    "pluginSdk": "^1.2.0"
+  },
+  "runtime": {
+    "entry": "./dist/entry.js",
+    "style": "./dist/style.css"
+  },
+  "permissions": {
+    "storage": true,
+    "fs": ["read", "write"],
+    "http": true,
+    "git": true,
+    "python": true
+  },
+  "keywords": ["kano-plugin"]
+}

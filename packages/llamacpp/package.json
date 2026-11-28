@@ -1,0 +1,44 @@
+{
+  "name": "@syncshio/kano-plugin-llamacpp",
+  "version": "1.1.0",
+  "type": "module",
+  "description": "Kano llama.cpp launcher and chatbot",
+  "keywords": [
+    "kano-plugin",
+    "llamacpp",
+    "gguf",
+    "chatbot"
+  ],
+  "files": [
+    "plugin.json",
+    "dist",
+    "kano-release.json"
+  ],
+  "kano": {
+    "manifest": "plugin.json"
+  },
+  "scripts": {
+    "dev": "kano-plugin dev",
+    "build": "kano-plugin build",
+    "check": "kano-plugin check"
+  },
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@syncshio/kano-plugin-sdk": "^1.3.0",
+    "@vitejs/plugin-vue": "^6.0.9",
+    "autoprefixer": "^10.4.19",
+    "highlight.js": "^11.12.0",
+    "katex": "^0.19.1",
+    "markdown-it": "^15.0.3",
+    "markdown-it-texmath": "^1.0.0",
+    "postcss": "^8.4.39",
+    "tailwindcss": "^3.4.4",
+    "vite": "^8.3.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

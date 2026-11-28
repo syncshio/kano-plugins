@@ -1,0 +1,37 @@
+{
+  "name": "@syncshio/kano-plugin-output-gallery",
+  "version": "1.2.0",
+  "type": "module",
+  "description": "按应用实例浏览和整理生成的图片与视频",
+  "keywords": [
+    "kano-plugin"
+  ],
+  "files": [
+    "plugin.json",
+    "dist",
+    "kano-release.json"
+  ],
+  "kano": {
+    "manifest": "plugin.json"
+  },
+  "scripts": {
+    "dev": "kano-plugin dev",
+    "build": "kano-plugin build",
+    "check": "kano-plugin check"
+  },
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@syncshio/kano-plugin-sdk": "^1.3.0",
+    "@vitejs/plugin-vue": "^6.0.9",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.39",
+    "tailwindcss": "^3.4.4",
+    "vite": "^8.3.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

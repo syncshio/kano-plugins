@@ -1,0 +1,45 @@
+{
+  "manifestVersion": 1,
+  "id": "system-monitor",
+  "name": "硬件状态监控",
+  "version": "1.0.2",
+  "description": "在顶栏查看当前执行端的显存、显卡和内存状态",
+  "runtime": {
+    "entry": "dist/entry.js",
+    "style": "dist/widget.css"
+  },
+  "permissions": {
+    "systemMetrics": true
+  },
+  "engines": {
+    "kano": "^1.0.4",
+    "pluginSdk": "^1.2.0"
+  },
+  "keywords": ["kano-plugin", "system-monitor"],
+  "settings": [
+    {
+      "id": "showVram",
+      "label": "显存用量",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "id": "showGpuUtil",
+      "label": "GPU 利用率",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "id": "showTemp",
+      "label": "GPU 温度",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "showRam",
+      "label": "内存用量",
+      "type": "boolean",
+      "default": false
+    }
+  ]
+}

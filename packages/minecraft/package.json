@@ -1,0 +1,36 @@
+{
+  "name": "@syncshio/kano-plugin-minecraft",
+  "version": "1.0.2",
+  "type": "module",
+  "description": "Launch the Minecraft Java Edition 26.1 client from Kano",
+  "keywords": [
+    "kano-plugin",
+    "app",
+    "minecraft",
+    "java"
+  ],
+  "files": [
+    "plugin.json",
+    "dist",
+    "kano-release.json"
+  ],
+  "kano": {
+    "manifest": "plugin.json"
+  },
+  "scripts": {
+    "dev": "kano-plugin dev",
+    "build": "kano-plugin build",
+    "check": "kano-plugin check"
+  },
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@syncshio/kano-plugin-sdk": "^1.3.0",
+    "vite": "^8.3.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

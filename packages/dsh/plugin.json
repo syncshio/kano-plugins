@@ -1,0 +1,22 @@
+{
+  "manifestVersion": 1,
+  "id": "dsh",
+  "name": "DeepSeek Harness (dsh)",
+  "version": "1.0.5",
+  "description": "使用应用独立的 npm 依赖启动 dsh，并在 Kano 内打开它的 WebUI。",
+  "author": "Kano",
+  "homepage": "https://github.com/deepseek-ai/deepseek-harness",
+  "engines": {
+    "kano": "^1.0.4",
+    "pluginSdk": "^1.2.0"
+  },
+  "runtime": {
+    "entry": "./dist/entry.js",
+    "style": "./dist/style.css"
+  },
+  "permissions": {
+    "fs": ["read", "write"],
+    "http": true
+  },
+  "keywords": ["kano-plugin", "dsh", "deepseek", "agent", "node"]
+}
