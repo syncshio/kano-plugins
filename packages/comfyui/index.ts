@@ -1,6 +1,8 @@
 import './style.css'
 import {
   connectOutputGallery,
+  connectPythonAccelerators,
+  connectRecipeStudio,
   definePlugin,
   type DropHandlerRegistration,
   type PluginAppContribution
@@ -108,6 +110,91 @@ const appContribution: PluginAppContribution = {
 export const comfyuiPlugin = definePlugin({
   activate(api) {
     connectOutputGallery(api, comfyGallerySource)
+    connectRecipeStudio(api, {
+      pluginId: 'comfyui',
+      listApps: () =>
+        api.apps.list().map((instance) => {
+          const rawPython = instance.pythonPath || instance.params?.pythonPath
+          const rawBase = instance.params?.baseDirectory
+          return {
+            appId: instance.id,
+            appName: instance.name,
+            pluginId: 'comfyui',
+            appPath: instance.path,
+            baseDirectory:
+              typeof rawBase === 'string' && rawBase.trim() ? rawBase.trim() : instance.path,
+            pythonPath: typeof rawPython === 'string' ? rawPython : '',
+            extensionDirectory: 'custom_nodes',
+            extensionLabel: '自定义节点',
+            defaultRemoteUrl: 'https://github.com/comfyanonymous/ComfyUI.git',
+            defaultTags: ['ComfyUI', '整合包'],
+            icon: 'i-lucide-workflow',
+            color: '#4A6CF7',
+            modelDirectories: (modelProvider.categories ?? []).map((cat) => ({
+              label: `${cat.id}（${cat.label}）`,
+              value: cat.paths[0]?.replace(/^models[\\/]/, '') || cat.id
+            })),
+            exportParams: instance.params
+          }
+        })
+    })
+    connectPythonAccelerators(api, {
+      pluginId: 'comfyui',
+      resolveApp(appId) {
+        const instance = api.apps.list().find((item) => item.id === appId)
+        if (!instance) return undefined
+        const rawPython = instance.pythonPath || instance.params?.pythonPath
+        const pythonPath = typeof rawPython === 'string' ? rawPython : ''
+        return {
+          appId: instance.id,
+          appName: instance.name,
+          appPath: instance.path,
+          pythonPath,
+          packageIndexUrl: instance.pythonPackageIndex || undefined,
+          integrations: [
+            {
+              id: 'sageattention',
+              label: '在启动配置中启用',
+              isEnabled: () => api.apps.getParams(instance.id).attention === 'sage',
+              enable: async () => {
+                await api.apps.setParam(instance.id, 'attention', 'sage')
+                api.ui.toast.success(
+                  instance.status === 'running'
+                    ? '已切换为 SageAttention，重启 ComfyUI 后生效'
+                    : '已在启动配置中启用 SageAttention'
+                )
+              }
+            },
+            {
+              id: 'flash-attn',
+              label: '在启动配置中启用',
+              isEnabled: () => api.apps.getParams(instance.id).attention === 'flash',
+              enable: async () => {
+                await api.apps.setParam(instance.id, 'attention', 'flash')
+                api.ui.toast.success(
+                  instance.status === 'running'
+                    ? '已切换为 FlashAttention，重启 ComfyUI 后生效'
+                    : '已在启动配置中启用 FlashAttention'
+                )
+              }
+            },
+            {
+              id: 'triton',
+              label: '在启动配置中启用',
+              isEnabled: () => api.apps.getParams(instance.id).tritonBackend === 'enabled',
+              enable: async () => {
+                await api.apps.setParam(instance.id, 'tritonBackend', 'enabled')
+                api.ui.toast.success(
+                  instance.status === 'running'
+                    ? '已启用 Triton 后端，重启 ComfyUI 后生效'
+                    : '已在启动配置中启用 Triton 后端'
+                )
+              }
+            }
+          ]
+        }
+      }
+    })
   },
   app: appContribution,
   slots: [

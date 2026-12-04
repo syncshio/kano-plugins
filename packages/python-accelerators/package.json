@@ -1,0 +1,40 @@
+{
+  "name": "@syncshio/kano-plugin-python-accelerators",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Python AI 加速与预编译扩展包一键安装向导，联动预编译轮子仓库与启动诊断",
+  "keywords": [
+    "kano-plugin",
+    "python",
+    "cuda",
+    "accelerators"
+  ],
+  "files": [
+    "plugin.json",
+    "dist",
+    "kano-release.json"
+  ],
+  "kano": {
+    "manifest": "plugin.json"
+  },
+  "scripts": {
+    "dev": "kano-plugin dev",
+    "build": "kano-plugin build",
+    "check": "kano-plugin check"
+  },
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@syncshio/kano-plugin-sdk": "^1.4.0",
+    "@vitejs/plugin-vue": "^6.0.9",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.39",
+    "tailwindcss": "^3.4.4",
+    "vite": "^8.3.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

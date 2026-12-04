@@ -15,6 +15,8 @@ import { VramMode } from './types'
 import { isOmniXpuEnabled } from './omnixpu'
 import { sharedModelRoots } from './shared-models'
 
+export const OPEN_ACCELERATOR_ACTION_ID = 'comfyui:open-accelerator'
+
 async function checkConfiguredPaths(
   facts: LaunchFacts,
   api: PluginApi
@@ -354,24 +356,128 @@ export async function runComfyuiPreflight(
         )
       )
     }
-    for (const [enabled, pkg] of [
-      [facts.params.attention === 'sage', 'sageattention'],
-      [facts.params.attention === 'flash', 'flash-attn'],
-      [facts.params.tritonBackend === 'enabled', 'triton']
-    ] as const) {
-      if (enabled && !getRuntimePackageVersion(facts.runtime, pkg)) {
+    const isWindowsHost = /win/i.test(facts.host.os.platform || facts.host.os.name)
+    const isLinuxHost = /linux/i.test(facts.host.os.platform || facts.host.os.name)
+    const isCudaBackend = !cpu && candidate?.backend === 'cuda'
+
+    if (facts.params.attention === 'sage') {
+      const hasSage = Boolean(getRuntimePackageVersion(facts.runtime, 'sageattention'))
+      const tritonPkgName = isWindowsHost ? 'triton-windows' : 'triton'
+      const hasPlatformTriton = isWindowsHost
+        ? Boolean(getRuntimePackageVersion(facts.runtime, 'triton-windows'))
+        : isLinuxHost
+          ? Boolean(getRuntimePackageVersion(facts.runtime, 'triton'))
+          : Boolean(getRuntimePackageVersion(facts.runtime, 'triton', 'triton-windows'))
+      const needsTritonHint = isCudaBackend && (isWindowsHost || isLinuxHost) && !hasPlatformTriton
+
+      if (!hasSage) {
         checks.push(
           createLaunchCheck(
-            `comfyui-package-${pkg}`,
+            'comfyui-package-sageattention',
             'runtime',
             false,
             'error',
-            `当前设置需要 ${pkg}，但 Python 环境尚未安装`,
-            '安装对应依赖，或将该选项改回自动',
-            pythonActions
+            '当前设置需要 sageattention，但 Python 环境尚未安装',
+            needsTritonHint
+              ? `当前环境同时缺少 ${tritonPkgName}，需一并安装对应 Triton 与 SageAttention，或将该选项改回自动`
+              : '安装 SageAttention，或将该选项改回自动',
+            [
+              {
+                id: OPEN_ACCELERATOR_ACTION_ID,
+                label: '安装 SageAttention',
+                confirm: false,
+                payload: { acceleratorId: 'sageattention' }
+              }
+            ]
+          )
+        )
+      } else if (needsTritonHint) {
+        checks.push(
+          createLaunchCheck(
+            'comfyui-sageattention-triton',
+            'runtime',
+            false,
+            'warning',
+            `已启用 SageAttention，但当前环境尚未安装 ${tritonPkgName}`,
+            `SageAttention 运行依赖 ${tritonPkgName}，建议一并安装对应 Triton`,
+            [
+              {
+                id: OPEN_ACCELERATOR_ACTION_ID,
+                label: '安装 Triton',
+                confirm: false,
+                payload: { acceleratorId: 'triton' }
+              }
+            ]
           )
         )
       }
+    }
+
+    if (
+      facts.params.attention === 'flash' &&
+      !getRuntimePackageVersion(facts.runtime, 'flash-attn')
+    ) {
+      checks.push(
+        createLaunchCheck(
+          'comfyui-package-flash-attn',
+          'runtime',
+          false,
+          'error',
+          '当前设置需要 flash-attn，但 Python 环境尚未安装',
+          '在加速组件向导中一键安装预编译 FlashAttention，或将该选项改回自动',
+          [
+            {
+              id: OPEN_ACCELERATOR_ACTION_ID,
+              label: '安装 FlashAttention',
+              confirm: false,
+              payload: { acceleratorId: 'flash-attn' }
+            }
+          ]
+        )
+      )
+    }
+
+    if (
+      facts.params.tritonBackend === 'enabled' &&
+      !getRuntimePackageVersion(facts.runtime, 'triton', 'triton-windows')
+    ) {
+      const expectedTriton = isWindowsHost ? 'triton-windows' : 'triton'
+      checks.push(
+        createLaunchCheck(
+          'comfyui-package-triton',
+          'runtime',
+          false,
+          'error',
+          `当前设置需要 ${expectedTriton}，但 Python 环境尚未安装`,
+          '安装对应 Triton 预编译组件，或将该选项改回自动',
+          [
+            {
+              id: OPEN_ACCELERATOR_ACTION_ID,
+              label: '安装 Triton',
+              confirm: false,
+              payload: { acceleratorId: 'triton' }
+            }
+          ]
+        )
+      )
+    }
+
+    if (
+      isWindowsHost &&
+      (facts.params.attention === 'sage' || facts.params.tritonBackend === 'enabled') &&
+      facts.runtime.metadata?.has_dev_headers === false
+    ) {
+      checks.push(
+        createLaunchCheck(
+          'comfyui-python-dev-headers',
+          'runtime',
+          false,
+          'warning',
+          '当前便携版 Python 缺少 include/Python.h 与 libs/ 开发文件，可能导致 Triton / SageAttention 运行期编译失败回退',
+          '建议在 Python 管理中切换完整 Python 环境，或创建 Kano 托管虚拟环境',
+          pythonActions
+        )
+      )
     }
   }
   if (!cpu && candidate) {

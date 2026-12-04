@@ -1,5 +1,6 @@
 import {
   connectOutputGallery,
+  connectRecipeStudio,
   definePlugin,
   SharedModelDirectories,
   type PluginAppContribution
@@ -89,6 +90,31 @@ export const sdWebuiPlugin = definePlugin({
   app: appContribution,
   activate(api) {
     connectOutputGallery(api, sdGallerySource)
+    connectRecipeStudio(api, {
+      pluginId: 'sd-webui',
+      listApps: () =>
+        api.apps.list().map((instance) => {
+          const rawPython = instance.pythonPath || instance.params?.pythonPath
+          return {
+            appId: instance.id,
+            appName: instance.name,
+            pluginId: 'sd-webui',
+            appPath: instance.path,
+            pythonPath: typeof rawPython === 'string' ? rawPython : '',
+            extensionDirectory: 'extensions',
+            extensionLabel: '扩展插件',
+            defaultRemoteUrl: 'https://github.com/AUTOMATIC1111/stable-diffusion-webui.git',
+            defaultTags: ['SD WebUI', '整合包'],
+            icon: 'i-lucide-image',
+            color: '#6366f1',
+            modelDirectories: (modelProvider.categories ?? []).map((cat) => ({
+              label: `${cat.id}（${cat.label}）`,
+              value: cat.paths[0] || cat.id
+            })),
+            exportParams: instance.params
+          }
+        })
+    })
     api.services.provide(SharedModelDirectories, {
       list: () =>
         api.apps.list().map(({ id, name, path }) => ({ appId: id, name, path, layout: 'sd-webui' }))

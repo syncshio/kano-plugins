@@ -1,0 +1,38 @@
+{
+  "manifestVersion": 1,
+  "id": "python-accelerators",
+  "name": "Python 加速与常用组件",
+  "version": "1.0.0",
+  "description": "按执行端平台、Python 与 PyTorch/CUDA 版本自动匹配安装 Triton、SageAttention、FlashAttention、Nunchaku、InsightFace、xFormers 与 ONNX Runtime GPU 预编译包",
+  "runtime": {
+    "entry": "dist/entry.js",
+    "style": "dist/style.css"
+  },
+  "permissions": {
+    "python": true,
+    "http": true
+  },
+  "engines": {
+    "kano": "^1.0.4",
+    "pluginSdk": "^1.4.0"
+  },
+  "keywords": ["kano-plugin", "python", "accelerators"],
+  "settings": [
+    {
+      "id": "wheelRepoUrl",
+      "label": "预编译轮子仓库地址",
+      "type": "text",
+      "default": "https://github.com/syncshio/kano-wheels",
+      "placeholder": "https://github.com/syncshio/kano-wheels",
+      "description": "读取 releases/latest/download/manifest.json 解析预编译扩展包直链"
+    },
+    {
+      "id": "githubMirrorPrefix",
+      "label": "GitHub 下载镜像前缀",
+      "type": "text",
+      "default": "",
+      "placeholder": "https://ghfast.top",
+      "description": "留空直连 GitHub 官方；填写镜像前缀后自动加速清单与预编译 .whl 下载"
+    }
+  ]
+}
