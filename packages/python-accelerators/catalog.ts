@@ -395,14 +395,19 @@ export function buildAcceleratorCatalog(
     }
 
     if (os === 'linux') {
-      if (packages['triton']) {
+      const linuxTritonPkg = packages['triton']
+        ? { name: 'triton', version: packages['triton'] }
+        : packages['pytorch-triton-rocm']
+          ? { name: 'pytorch-triton-rocm', version: packages['pytorch-triton-rocm'] }
+          : null
+      if (linuxTritonPkg) {
         return {
           id: 'triton',
           name: 'Triton',
-          packageName,
+          packageName: linuxTritonPkg.name,
           summary,
           status: 'installed',
-          installedVersion: packages['triton'],
+          installedVersion: linuxTritonPkg.version,
           warning: devHeaderNote,
           steps: [],
           abiHint: abiSummary,

@@ -190,6 +190,7 @@ function checkHipRuntime(
   const torchHipMajor = parseMajorVersion(torchHipVersion)
   const torchCudaMajor = parseMajorVersion(torchCudaVersion)
   const hipRuntimeReady = backend === 'zluda' ? Boolean(torchCudaVersion) : Boolean(torchHipVersion)
+  const cudaAvailable = readProbeBoolean(torchProbeDetails, 'cuda_available')
 
   if ((torchProbeDetails || runtimeKnown) && !hipRuntimeReady) {
     checks.push(
@@ -204,6 +205,21 @@ function checkHipRuntime(
         backend === 'zluda'
           ? '请切换到 CUDA 版 PyTorch，或改用 ROCm / DirectML / CPU'
           : '请切换到 ROCm 版 PyTorch，或改用 DirectML / CPU',
+        [openPythonSettingsAction(), switchToCpuBackendAction()]
+      )
+    )
+  } else if (backend === 'hip' && hipRuntimeReady && cudaAvailable === false) {
+    const isWindows = /win/i.test(facts.host.os.platform || facts.host.os.name)
+    checks.push(
+      createLaunchCheck(
+        'sd-webui-hip-runtime-unavailable',
+        'runtime',
+        false,
+        'error',
+        '已检测到 ROCm 版 PyTorch，但未能初始化 AMD GPU',
+        isWindows
+          ? '请确认显卡支持当前 ROCm 版本并更新至最新 AMD Adrenalin 驱动，或改用 DirectML / CPU'
+          : '请确认显卡支持当前 ROCm 版本、内核 amdgpu/kfd 驱动正常且当前用户具备 render/video 权限',
         [openPythonSettingsAction(), switchToCpuBackendAction()]
       )
     )

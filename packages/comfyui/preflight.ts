@@ -17,6 +17,21 @@ import { sharedModelRoots } from './shared-models'
 
 export const OPEN_ACCELERATOR_ACTION_ID = 'comfyui:open-accelerator'
 
+function backendDisplayName(backend: string): string {
+  switch (backend) {
+    case 'hip':
+      return 'AMD ROCm'
+    case 'level-zero':
+      return 'Intel XPU'
+    case 'directml':
+      return 'DirectML'
+    case 'mps':
+      return 'Apple MPS'
+    default:
+      return backend.toUpperCase()
+  }
+}
+
 async function checkConfiguredPaths(
   facts: LaunchFacts,
   api: PluginApi
@@ -267,7 +282,7 @@ export async function runComfyuiPreflight(
       'selection',
       true,
       'info',
-      `将使用 ${cpu ? 'CPU' : `${candidate!.backend.toUpperCase()} (${candidate!.name})`}`
+      `将使用 ${cpu ? 'CPU' : `${backendDisplayName(candidate!.backend)} (${candidate!.name})`}`
     )
   )
   if (cpu) {
@@ -439,7 +454,7 @@ export async function runComfyuiPreflight(
 
     if (
       facts.params.tritonBackend === 'enabled' &&
-      !getRuntimePackageVersion(facts.runtime, 'triton', 'triton-windows')
+      !getRuntimePackageVersion(facts.runtime, 'triton', 'triton-windows', 'pytorch-triton-rocm')
     ) {
       const expectedTriton = isWindowsHost ? 'triton-windows' : 'triton'
       checks.push(
@@ -482,6 +497,7 @@ export async function runComfyuiPreflight(
   }
   if (!cpu && candidate) {
     const backend = candidate.backend
+    const backendLabel = backendDisplayName(backend)
     const signal = ['cuda', 'hip', 'zluda'].includes(backend)
       ? 'cuda_available'
       : backend === 'mps'
@@ -490,14 +506,30 @@ export async function runComfyuiPreflight(
           ? 'xpu_available'
           : 'supports_directml'
     if (details?.[signal] === false || details?.torch === false || (xpu && details?.xpu_error)) {
+      const probeError =
+        typeof details?.xpu_error === 'string' && details.xpu_error
+          ? details.xpu_error
+          : typeof details?.error === 'string' && details.error
+            ? details.error
+            : ''
+      const hasHipTorch = Boolean(details?.hip_version || facts.runtime.torch?.hipVersion)
+      const isWinHost = /win/i.test(facts.host.os.platform || facts.host.os.name)
+      const suggestion =
+        backend === 'hip'
+          ? hasHipTorch
+            ? isWinHost
+              ? '已检测到 ROCm 版 PyTorch，但未能初始化 AMD GPU；请确认显卡支持 ROCm 7.2（如 RX 7000 / 9000 系列）并更新至最新 AMD Adrenalin 驱动'
+              : '已检测到 ROCm 版 PyTorch，但未能初始化 AMD GPU；请确认显卡支持当前 ROCm 版本、内核 amdgpu/kfd 驱动正常且当前用户具备 render/video 权限'
+            : '当前环境未安装 ROCm 版 PyTorch，请切换到 ROCm 环境或改用 CPU'
+          : '请选择匹配的 PyTorch 环境或生成引擎'
       checks.push(
         createLaunchCheck(
           'comfyui-backend-runtime',
           'runtime',
           false,
           'error',
-          `当前 Python 环境无法使用 ${xpu ? 'Intel XPU' : backend.toUpperCase()} 后端${details?.xpu_error ? `：${details.xpu_error}` : ''}`,
-          '请选择匹配的 PyTorch 环境或生成引擎',
+          `当前 Python 环境无法使用 ${backendLabel} 后端${probeError ? `：${probeError}` : ''}`,
+          suggestion,
           pythonActions
         )
       )
@@ -508,7 +540,7 @@ export async function runComfyuiPreflight(
           'runtime',
           false,
           'warning',
-          `未能实测确认 ${backend.toUpperCase()} 后端可用`,
+          `未能实测确认 ${backendLabel} 后端可用`,
           '请检查 Python 环境后重试',
           pythonActions
         )
