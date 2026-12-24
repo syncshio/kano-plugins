@@ -13,7 +13,7 @@
     "http": true
   },
   "engines": {
-    "kano": "^1.0.5",
+    "kano": "^1.1.0",
     "pluginSdk": "^1.5.0"
   },
   "keywords": ["kano-plugin", "git", "mirror", "github", "jihulab"],

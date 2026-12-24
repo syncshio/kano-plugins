@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "comfyui",
   "name": "ComfyUI",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "基于节点的 Stable Diffusion GUI，强大且灵活的工作流系统",
   "author": "comfyanonymous",
   "homepage": "https://github.com/comfyanonymous/ComfyUI",
