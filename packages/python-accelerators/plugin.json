@@ -13,7 +13,7 @@
     "http": true
   },
   "engines": {
-    "kano": "^1.0.4",
+    "kano": "^1.0.5",
     "pluginSdk": "^1.4.0"
   },
   "keywords": ["kano-plugin", "python", "accelerators"],

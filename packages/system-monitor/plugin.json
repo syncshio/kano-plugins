@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "system-monitor",
   "name": "硬件状态监控",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "在顶栏查看当前执行端的显存、显卡和内存状态",
   "runtime": {
     "entry": "dist/entry.js",

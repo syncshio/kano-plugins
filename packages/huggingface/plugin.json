@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "huggingface",
   "name": "Hugging Face 模型市场",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "浏览 Hugging Face 与镜像的 GGUF 和 Safetensors 模型",
   "runtime": {
     "entry": "dist/entry.js"

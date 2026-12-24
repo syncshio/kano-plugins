@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "civitai",
   "name": "Civitai 模型市场",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "浏览 Civitai 模型、版本和文件",
   "runtime": {
     "entry": "dist/entry.js"

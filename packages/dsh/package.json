@@ -1,6 +1,6 @@
 {
   "name": "@syncshio/kano-plugin-dsh",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "type": "module",
   "description": "Kano launcher for DeepSeek Harness",
   "keywords": [

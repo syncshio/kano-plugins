@@ -1,6 +1,6 @@
 {
   "name": "@syncshio/kano-plugin-civitai",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "浏览 Civitai 模型、版本和文件",
   "type": "module",
   "keywords": [

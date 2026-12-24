@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "minecraft",
   "name": "Minecraft Java 版",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "直接用 Java 25 启动本地原版 Minecraft 26.1 客户端并进入试玩模式。",
   "author": "Kano",
   "homepage": "https://www.minecraft.net/en-us/article/minecraft-java-edition-26-1",

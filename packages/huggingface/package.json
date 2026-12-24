@@ -1,6 +1,6 @@
 {
   "name": "@syncshio/kano-plugin-huggingface",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "浏览 Hugging Face 与镜像的 GGUF 和 Safetensors 模型",
   "type": "module",
   "keywords": [

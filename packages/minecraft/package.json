@@ -1,6 +1,6 @@
 {
   "name": "@syncshio/kano-plugin-minecraft",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "type": "module",
   "description": "Launch the Minecraft Java Edition 26.1 client from Kano",
   "keywords": [
