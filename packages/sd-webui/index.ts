@@ -11,6 +11,7 @@ import { extensionProvider, extensionMarketProvider } from './extensions'
 import { versionProvider } from './version'
 import { discoverImport } from './discover-import'
 import { sdGallerySource } from './gallery-source'
+import { createPortableGitLaunchParticipant } from './portable-git'
 
 const appContribution: PluginAppContribution = {
   icon: 'i-lucide-image',
@@ -88,6 +89,7 @@ const appContribution: PluginAppContribution = {
 
 export const sdWebuiPlugin = definePlugin({
   app: appContribution,
+  launchParticipants: [createPortableGitLaunchParticipant('sd-webui')],
   activate(api) {
     connectOutputGallery(api, sdGallerySource)
     connectRecipeStudio(api, {

@@ -21,6 +21,7 @@ import RuntimeControls from './RuntimeControls.vue'
 import WorkflowsPage from './WorkflowsPage.vue'
 import { comfyGallerySource } from './gallery-source'
 import { readWorkflowFile } from './workflow'
+import { createPortableGitLaunchParticipant } from './portable-git'
 
 const appContribution: PluginAppContribution = {
   beforeUpdate: prepareSnapshotForUpdate,
@@ -219,6 +220,7 @@ export const comfyuiPlugin = definePlugin({
     }
   ],
   launchParticipants: [
+    createPortableGitLaunchParticipant('comfyui'),
     {
       id: 'shared-model-config',
       filter: { pluginIds: ['comfyui'] },
