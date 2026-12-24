@@ -1,6 +1,6 @@
 {
   "name": "@syncshio/kano-plugin-recipe-studio",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "通用应用整合包制作工坊，支持从已安装应用实例或本地目录扫描 Git、Python 与扩展依赖并导出可分享配方",
   "keywords": [

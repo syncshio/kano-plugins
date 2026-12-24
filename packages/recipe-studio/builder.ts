@@ -421,7 +421,8 @@ function buildBundleSteps(
         ...(env.usesTorch ? { backend: '${backend}' } : {}),
         version: env.pythonVersion,
         source: `${form.id.trim()}@${form.version.trim()}`,
-        app_path: '${installPath}'
+        app_path: '${installPath}',
+        index: '${pipIndex}'
       }
     })
 

@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "recipe-studio",
   "name": "整合包工坊",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "从已安装应用实例或本地目录扫描 Git 提交、Python 环境与扩展插件，一键导出独立整合包配方或静态市场目录",
   "runtime": {
     "entry": "dist/entry.js",
