@@ -1,0 +1,41 @@
+{
+  "name": "@syncshio/kano-plugin-git-mirror",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "传输层 Git 镜像加速插件，内置 ComfyUI 极狐同步镜像并支持自定义仓库映射与 GitHub 通用加速前缀",
+  "keywords": [
+    "kano-plugin",
+    "git",
+    "mirror",
+    "github",
+    "jihulab"
+  ],
+  "files": [
+    "plugin.json",
+    "dist",
+    "kano-release.json"
+  ],
+  "kano": {
+    "manifest": "plugin.json"
+  },
+  "scripts": {
+    "dev": "kano-plugin dev",
+    "build": "kano-plugin build",
+    "check": "kano-plugin check"
+  },
+  "peerDependencies": {
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@syncshio/kano-plugin-sdk": "^1.5.0",
+    "@vitejs/plugin-vue": "^6.0.9",
+    "autoprefixer": "^10.4.19",
+    "postcss": "^8.4.39",
+    "tailwindcss": "^3.4.4",
+    "vite": "^8.3.1"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

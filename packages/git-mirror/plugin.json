@@ -1,0 +1,59 @@
+{
+  "manifestVersion": 1,
+  "id": "git-mirror",
+  "name": "Git 镜像加速",
+  "version": "1.0.0",
+  "description": "在应用安装、自定义节点下载与仓库更新时使用传输层镜像（insteadOf），内置 ComfyUI 极狐同步镜像并支持自定义映射与 GitHub 加速前缀",
+  "runtime": {
+    "entry": "dist/entry.js",
+    "style": "dist/style.css"
+  },
+  "permissions": {
+    "storage": true,
+    "http": true
+  },
+  "engines": {
+    "kano": "^1.0.5",
+    "pluginSdk": "^1.5.0"
+  },
+  "keywords": ["kano-plugin", "git", "mirror", "github", "jihulab"],
+  "settings": [
+    {
+      "id": "enabled",
+      "label": "启用 Git 传输层镜像",
+      "type": "boolean",
+      "default": true,
+      "description": "拉取与更新时经由镜像传输，本地 origin 保留上游仓库地址"
+    },
+    {
+      "id": "useOfficialCatalog",
+      "label": "启用官方精确镜像目录",
+      "type": "boolean",
+      "default": true,
+      "description": "内置极狐同步镜像（如 ComfyUI）"
+    },
+    {
+      "id": "githubMirrorPrefix",
+      "label": "GitHub 通用加速前缀",
+      "type": "string",
+      "default": "",
+      "placeholder": "https://ghfast.top",
+      "description": "未命中精确镜像的 GitHub 仓库与自定义节点可经此加速；支持反代前缀或镜像域名"
+    },
+    {
+      "id": "rawMirrorPrefix",
+      "label": "Raw 文件加速前缀",
+      "type": "string",
+      "default": "",
+      "placeholder": "留空则复用 GitHub 反代前缀",
+      "description": "加速扩展市场列表等 raw.githubusercontent.com 请求"
+    },
+    {
+      "id": "fallbackToOrigin",
+      "label": "镜像失败或滞后时回退上游",
+      "type": "boolean",
+      "default": true,
+      "description": "镜像不可达或缺少目标提交/标签时自动改连原始仓库"
+    }
+  ]
+}

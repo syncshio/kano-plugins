@@ -4,17 +4,20 @@ Kano 官方开源插件合集（Monorepo），全部基于公开的 [`@syncshio/
 
 ## 包含插件
 
-| 目录                      | 插件 ID          | 包名                                   | 类型                               |
-| ------------------------- | ---------------- | -------------------------------------- | ---------------------------------- |
-| `packages/comfyui`        | `comfyui`        | `@syncshio/kano-plugin-comfyui`        | 应用插件 + 工作流预览 + 环境快照   |
-| `packages/sd-webui`       | `sd-webui`       | `@syncshio/kano-plugin-sd-webui`       | 应用插件 + 共享模型目录提供方      |
-| `packages/output-gallery` | `output-gallery` | `@syncshio/kano-plugin-output-gallery` | 全局页面 + 应用标签页 + 跨插件服务 |
-| `packages/llamacpp`       | `llamacpp`       | `@syncshio/kano-plugin-llamacpp`       | 应用插件 + 流式对话 + 推理端点服务 |
-| `packages/dsh`            | `dsh`            | `@syncshio/kano-plugin-dsh`            | Node 应用插件 + 推理端点消费方     |
-| `packages/civitai`        | `civitai`        | `@syncshio/kano-plugin-civitai`        | 模型市场数据源                     |
-| `packages/huggingface`    | `huggingface`    | `@syncshio/kano-plugin-huggingface`    | 模型市场数据源（含镜像）           |
-| `packages/system-monitor` | `system-monitor` | `@syncshio/kano-plugin-system-monitor` | 顶栏状态槽位挂件                   |
-| `packages/minecraft`      | `minecraft`      | `@syncshio/kano-plugin-minecraft`      | 自定义命令应用启动器               |
+| 目录                           | 插件 ID               | 包名                                        | 类型                                   |
+| ------------------------------ | --------------------- | ------------------------------------------- | -------------------------------------- |
+| `packages/comfyui`             | `comfyui`             | `@syncshio/kano-plugin-comfyui`             | 应用插件 + 工作流预览 + 环境快照       |
+| `packages/sd-webui`            | `sd-webui`            | `@syncshio/kano-plugin-sd-webui`            | 应用插件 + 共享模型目录提供方          |
+| `packages/output-gallery`      | `output-gallery`      | `@syncshio/kano-plugin-output-gallery`      | 全局页面 + 应用标签页 + 跨插件服务     |
+| `packages/llamacpp`            | `llamacpp`            | `@syncshio/kano-plugin-llamacpp`            | 应用插件 + 流式对话 + 推理端点服务     |
+| `packages/dsh`                 | `dsh`                 | `@syncshio/kano-plugin-dsh`                 | Node 应用插件 + 推理端点消费方         |
+| `packages/civitai`             | `civitai`             | `@syncshio/kano-plugin-civitai`             | 模型市场数据源                         |
+| `packages/huggingface`         | `huggingface`         | `@syncshio/kano-plugin-huggingface`         | 模型市场数据源（含镜像）               |
+| `packages/system-monitor`      | `system-monitor`      | `@syncshio/kano-plugin-system-monitor`      | 顶栏状态槽位挂件                       |
+| `packages/minecraft`           | `minecraft`           | `@syncshio/kano-plugin-minecraft`           | 自定义命令应用启动器                   |
+| `packages/python-accelerators` | `python-accelerators` | `@syncshio/kano-plugin-python-accelerators` | Python 加速向导 + 跨插件服务           |
+| `packages/recipe-studio`       | `recipe-studio`       | `@syncshio/kano-plugin-recipe-studio`       | 整合包制作工坊 + 跨插件服务            |
+| `packages/git-mirror`          | `git-mirror`          | `@syncshio/kano-plugin-git-mirror`          | 传输层 Git 镜像加速（`insteadOf`）服务 |
 
 ## 本地开发与热更新
 
