@@ -339,7 +339,7 @@ async function install(retry = false) {
         role="alert"
         class="whitespace-pre-wrap break-words text-danger"
       >
-        依赖安装失败：{{ result.dependenciesError }}
+        节点源码已下载，但 Python 依赖未安装：{{ result.dependenciesError }}
       </p>
       <p
         v-for="failure in result.failures"
