@@ -14,12 +14,40 @@ import {
 } from './resolver'
 
 describe('git-mirror resolver engine', () => {
+  it('uses the longest matching enabled prefix for git and raw, preserving tie order', () => {
+    for (const [host, resolve] of [
+      ['https://github.com', resolveGitUrlWithConfig],
+      ['https://raw.githubusercontent.com', resolveRawUrlWithConfig]
+    ] as const) {
+      const config = {
+        ...DEFAULT_GIT_MIRROR_CONFIG,
+        customRules: [
+          { id: 'host', source: host + '/', mirror: 'https://all.example', enabled: true },
+          { id: 'org', source: host + '/team/', mirror: 'https://org.example', enabled: true },
+          { id: 'tie', source: host + '/team', mirror: 'https://tie.example', enabled: true },
+          {
+            id: 'disabled',
+            source: host + '/team/project/',
+            mirror: 'https://off.example',
+            enabled: false
+          }
+        ]
+      }
+      expect(resolve(host + '/team/project/main', config)?.mirrorUrl).toBe(
+        'https://org.example/project/main'
+      )
+      expect(config.customRules[0].id).toBe('host')
+    }
+  })
+
   it('matches official ComfyUI JiHuLab mirror across URL variants and preserves canonical URL', () => {
     const variants = [
       'https://github.com/comfyanonymous/ComfyUI',
       'https://github.com/comfyanonymous/ComfyUI.git',
       'https://github.com/ComfyAnonymous/comfyui/',
-      'http://github.com/comfyanonymous/ComfyUI.git'
+      'http://github.com/comfyanonymous/ComfyUI.git',
+      'https://github.com/Comfy-Org/ComfyUI',
+      'https://github.com/Comfy-Org/ComfyUI.git'
     ]
     for (const url of variants) {
       const res = resolveGitUrlWithConfig(url, DEFAULT_GIT_MIRROR_CONFIG)
@@ -30,6 +58,52 @@ describe('git-mirror resolver engine', () => {
         fallbackToOrigin: true
       })
     }
+  })
+
+  it('matches official ComfyUI-Manager and comfyui_controlnet_aux JiHuLab mirrors including upstream aliases', () => {
+    const managerVariants = [
+      'https://github.com/Comfy-Org/ComfyUI-Manager',
+      'https://github.com/Comfy-Org/ComfyUI-Manager.git',
+      'https://github.com/ltdrdata/ComfyUI-Manager',
+      'https://github.com/ltdrdata/ComfyUI-Manager.git',
+      'https://github.com/LTDRDATA/comfyui-manager/'
+    ]
+    for (const url of managerVariants) {
+      expect(resolveGitUrlWithConfig(url, DEFAULT_GIT_MIRROR_CONFIG)).toEqual({
+        mirrorUrl: 'https://jihulab.com/hunter0726/comfyui-manager.git',
+        canonicalUrl: url,
+        label: 'ComfyUI-Manager（极狐镜像）',
+        fallbackToOrigin: true
+      })
+    }
+
+    expect(
+      resolveGitUrlWithConfig('https://github.com/ltdrdata/ComfyUI-Manager.git', {
+        ...DEFAULT_GIT_MIRROR_CONFIG,
+        disabledOfficialIds: ['comfyui-manager-jihulab']
+      })
+    ).toBeNull()
+
+    const controlnetAuxVariants = [
+      'https://github.com/Fannovel16/comfyui_controlnet_aux',
+      'https://github.com/Fannovel16/comfyui_controlnet_aux.git',
+      'https://github.com/fannovel16/COMFYUI_CONTROLNET_AUX/'
+    ]
+    for (const url of controlnetAuxVariants) {
+      expect(resolveGitUrlWithConfig(url, DEFAULT_GIT_MIRROR_CONFIG)).toEqual({
+        mirrorUrl: 'https://jihulab.com/hunter0726/comfyui_controlnet_aux.git',
+        canonicalUrl: url,
+        label: 'comfyui_controlnet_aux（极狐镜像）',
+        fallbackToOrigin: true
+      })
+    }
+
+    expect(
+      resolveGitUrlWithConfig('https://github.com/Fannovel16/comfyui_controlnet_aux.git', {
+        ...DEFAULT_GIT_MIRROR_CONFIG,
+        disabledOfficialIds: ['comfyui-controlnet-aux-jihulab']
+      })
+    ).toBeNull()
   })
 
   it('returns null when disabled or official mirror entry is turned off', () => {
@@ -132,14 +206,22 @@ describe('git-mirror resolver engine', () => {
       ...DEFAULT_GIT_MIRROR_CONFIG,
       githubMirrorPrefix: 'https://ghfast.top'
     }
-    // ComfyUI still hits official JiHuLab first.
+    // Official mirrors still hit JiHuLab before generic GitHub prefix.
     expect(
       resolveGitUrlWithConfig('https://github.com/comfyanonymous/ComfyUI.git', config)?.mirrorUrl
     ).toBe('https://jihulab.com/hanamizuki/comfyui.git')
-    // Custom node falls through to generic GitHub prefix.
     expect(
       resolveGitUrlWithConfig('https://github.com/ltdrdata/ComfyUI-Manager.git', config)?.mirrorUrl
-    ).toBe('https://ghfast.top/https://github.com/ltdrdata/ComfyUI-Manager.git')
+    ).toBe('https://jihulab.com/hunter0726/comfyui-manager.git')
+    expect(
+      resolveGitUrlWithConfig('https://github.com/Fannovel16/comfyui_controlnet_aux.git', config)
+        ?.mirrorUrl
+    ).toBe('https://jihulab.com/hunter0726/comfyui_controlnet_aux.git')
+    // Unmatched custom node falls through to generic GitHub prefix.
+    expect(
+      resolveGitUrlWithConfig('https://github.com/cubiq/ComfyUI_IPAdapter_plus.git', config)
+        ?.mirrorUrl
+    ).toBe('https://ghfast.top/https://github.com/cubiq/ComfyUI_IPAdapter_plus.git')
   })
 
   it('rewrites raw.githubusercontent.com with proxy prefixes and skips domain-replacement mirrors', () => {
@@ -238,8 +320,8 @@ describe('git-mirror resolver engine', () => {
   it('produces concise status summaries', () => {
     expect(buildMirrorStatusSummary(DEFAULT_GIT_MIRROR_CONFIG)).toEqual({
       enabled: true,
-      summary: '已开启 · 1 条镜像规则',
-      repoMirrorCount: 1,
+      summary: '已开启 · 3 条镜像规则',
+      repoMirrorCount: 3,
       prefixMirror: undefined
     })
 
@@ -250,8 +332,8 @@ describe('git-mirror resolver engine', () => {
       })
     ).toEqual({
       enabled: true,
-      summary: '已开启 · 1 条镜像规则 + GitHub 前缀',
-      repoMirrorCount: 1,
+      summary: '已开启 · 3 条镜像规则 + GitHub 前缀',
+      repoMirrorCount: 3,
       prefixMirror: 'https://ghfast.top'
     })
 

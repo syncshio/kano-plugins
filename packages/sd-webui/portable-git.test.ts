@@ -80,6 +80,23 @@ function createContext(options: {
 }
 
 describe('SD WebUI portable Git PATH resolution', () => {
+  it('uses Unix executables and PATH separators on Darwin', async () => {
+    const appPath = '/opt/app'
+    const fs = createMockFs({ files: ['/opt/app/git/bin/git'] }, false)
+    const ctx = createContext({
+      appPath,
+      os: 'darwin',
+      metadata: { path_env: '/usr/bin:/bin', git_path: '' },
+      fs
+    })
+    const draft: LaunchCompilationResult = { command: 'python', args: [], cwd: appPath, env: {} }
+    await createPortableGitLaunchParticipant('sd-webui').afterCompile!(
+      ctx as LaunchRunContext,
+      draft
+    )
+    expect(draft.env.PATH).toBe('/usr/bin:/bin:/opt/app/git/bin')
+  })
+
   it('injects Aki Forge bundled portable Git into PATH when system git is missing', async () => {
     const appPath = 'C:\\aki\\AAPACKING\\sd-webui-forge-aki-v1.2'
     const fs = createMockFs({

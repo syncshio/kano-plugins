@@ -75,6 +75,17 @@ function normalizePrefixForMatch(raw: string): string | null {
   return `${parsed.protocol}//${parsed.host.toLowerCase()}${cleanPath}`
 }
 
+function orderedPrefixRules(rules: readonly CustomMirrorRule[]): CustomMirrorRule[] {
+  // A stable sort preserves configuration order for equally specific rules.
+  return rules
+    .filter((rule) => rule.enabled && isPrefixRuleSource(rule.source))
+    .sort(
+      (a, b) =>
+        (normalizePrefixForMatch(b.source)?.length ?? 0) -
+        (normalizePrefixForMatch(a.source)?.length ?? 0)
+    )
+}
+
 function matchPrefixRule(
   targetUrl: string,
   sourcePrefix: string,
@@ -232,8 +243,7 @@ export function resolveGitUrlWithConfig(
       fallbackToOrigin
     }
   }
-  for (const rule of enabledCustom) {
-    if (!isPrefixRuleSource(rule.source)) continue
+  for (const rule of orderedPrefixRules(enabledCustom)) {
     const rewritten = matchPrefixRule(trimmed, rule.source, rule.mirror)
     if (rewritten && rewritten !== trimmed) {
       return {
@@ -250,8 +260,11 @@ export function resolveGitUrlWithConfig(
     const disabledSet = new Set(config.disabledOfficialIds)
     for (const entry of officialCatalog) {
       if (disabledSet.has(entry.id)) continue
-      const entryKey = normalizeGitRepoKey(entry.source)
-      if (entryKey && entryKey === targetKey) {
+      const candidateSources = entry.sourceAliases?.length
+        ? [entry.source, ...entry.sourceAliases]
+        : [entry.source]
+      const matched = candidateSources.some((source) => normalizeGitRepoKey(source) === targetKey)
+      if (matched) {
         if (entry.mirror === trimmed) return null
         return {
           mirrorUrl: entry.mirror,
@@ -292,8 +305,7 @@ export function resolveRawUrlWithConfig(
   const fallbackToOrigin = config.fallbackToOrigin
 
   // 1. User custom prefix rules that explicitly target raw.githubusercontent.com or matching URLs.
-  for (const rule of config.customRules) {
-    if (!rule.enabled || !isPrefixRuleSource(rule.source)) continue
+  for (const rule of orderedPrefixRules(config.customRules)) {
     const rewritten = matchPrefixRule(trimmed, rule.source, rule.mirror)
     if (rewritten && rewritten !== trimmed) {
       return {

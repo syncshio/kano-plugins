@@ -91,6 +91,23 @@ function createDraft(env: Record<string, string> = {}): LaunchCompilationResult 
 }
 
 describe('ComfyUI portable Git PATH resolution', () => {
+  it('uses Unix executables and PATH separators on Darwin', async () => {
+    const appPath = '/opt/app'
+    const fs = createMockFs({ files: ['/opt/app/git/bin/git'] }, false)
+    const ctx = createContext({
+      appPath,
+      os: 'darwin',
+      metadata: { path_env: '/usr/bin:/bin', git_path: '' },
+      fs
+    })
+    const draft: LaunchCompilationResult = { command: 'python', args: [], cwd: appPath, env: {} }
+    await createPortableGitLaunchParticipant('comfyui').afterCompile!(
+      ctx as LaunchRunContext,
+      draft
+    )
+    expect(draft.env.PATH).toBe('/usr/bin:/bin:/opt/app/git/bin')
+  })
+
   it('injects Aki bundled portable Git cmd directory when host has no system git', async () => {
     const appPath = 'C:\\_a\\ComfyUI-aki-v3.2'
     const fs = createMockFs({

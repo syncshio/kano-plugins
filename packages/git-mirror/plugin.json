@@ -3,7 +3,7 @@
   "id": "git-mirror",
   "name": "Git 镜像加速",
   "version": "1.0.0",
-  "description": "在应用安装、自定义节点下载与仓库更新时使用传输层镜像（insteadOf），内置 ComfyUI 极狐同步镜像并支持自定义映射与 GitHub 加速前缀",
+  "description": "在应用安装、自定义节点下载与仓库更新时使用传输层镜像（insteadOf），内置 ComfyUI 及常用节点极狐同步镜像并支持自定义映射与 GitHub 加速前缀",
   "runtime": {
     "entry": "dist/entry.js",
     "style": "dist/style.css"
@@ -30,7 +30,7 @@
       "label": "启用官方精确镜像目录",
       "type": "boolean",
       "default": true,
-      "description": "内置极狐同步镜像（如 ComfyUI）"
+      "description": "内置极狐同步镜像（如 ComfyUI、ComfyUI-Manager、comfyui_controlnet_aux）"
     },
     {
       "id": "githubMirrorPrefix",

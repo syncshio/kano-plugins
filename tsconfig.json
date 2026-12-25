@@ -13,14 +13,42 @@
     "types": ["node"],
     "baseUrl": ".",
     "paths": {
-      "@syncshio/kano-plugin-sdk": ["../kano-plugin-sdk/dist/index.d.ts", "./node_modules/@syncshio/kano-plugin-sdk"],
-      "@syncshio/kano-plugin-sdk/host": ["../kano-plugin-sdk/dist/host.d.ts", "./node_modules/@syncshio/kano-plugin-sdk/host"],
-      "@syncshio/kano-plugin-sdk/vite": ["../kano-plugin-sdk/dist/vite.d.ts", "./node_modules/@syncshio/kano-plugin-sdk/vite"],
-      "@syncshio/kano-plugin-sdk/tailwind": ["../kano-plugin-sdk/dist/tailwind.d.ts", "./node_modules/@syncshio/kano-plugin-sdk/tailwind"],
-      "@syncshio/kano-plugin-sdk/testing": ["../kano-plugin-sdk/dist/testing.d.ts", "./node_modules/@syncshio/kano-plugin-sdk/testing"],
-      "vite": ["./node_modules/vite/dist/node/index.d.ts", "../kano/node_modules/vite/dist/node/index.d.ts"],
-      "vitest": ["./node_modules/vitest/dist/index.d.ts", "../kano/node_modules/vitest/dist/index.d.ts"],
-      "chai": ["./node_modules/@types/chai/index.d.ts", "../kano/node_modules/@types/chai/index.d.ts"],
+      "@syncshio/kano-plugin-sdk": [
+        "../kano-plugin-sdk/dist/index.d.ts",
+        "./node_modules/@syncshio/kano-plugin-sdk"
+      ],
+      "@syncshio/kano-plugin-sdk/host": [
+        "../kano-plugin-sdk/dist/host.d.ts",
+        "./node_modules/@syncshio/kano-plugin-sdk/host"
+      ],
+      "@syncshio/kano-plugin-sdk/vite": [
+        "../kano-plugin-sdk/dist/vite.d.ts",
+        "./node_modules/@syncshio/kano-plugin-sdk/vite"
+      ],
+      "@syncshio/kano-plugin-sdk/tailwind": [
+        "../kano-plugin-sdk/dist/tailwind.d.ts",
+        "./node_modules/@syncshio/kano-plugin-sdk/tailwind"
+      ],
+      "@syncshio/kano-plugin-sdk/testing": [
+        "../kano-plugin-sdk/dist/testing.d.ts",
+        "./node_modules/@syncshio/kano-plugin-sdk/testing"
+      ],
+      "@vitejs/plugin-vue": [
+        "./node_modules/@vitejs/plugin-vue/dist/index.d.mts",
+        "../kano/node_modules/@vitejs/plugin-vue/dist/index.d.mts"
+      ],
+      "vite": [
+        "./node_modules/vite/dist/node/index.d.ts",
+        "../kano/node_modules/vite/dist/node/index.d.ts"
+      ],
+      "vitest": [
+        "./node_modules/vitest/dist/index.d.ts",
+        "../kano/node_modules/vitest/dist/index.d.ts"
+      ],
+      "chai": [
+        "./node_modules/@types/chai/index.d.ts",
+        "../kano/node_modules/@types/chai/index.d.ts"
+      ],
       "*": ["./node_modules/*", "../kano/node_modules/*"]
     }
   },

@@ -38,7 +38,7 @@ const UNIX_GIT_EXECUTABLES = ['git'] as const
 
 function isWindowsHost(facts: LaunchFacts, api: PluginApi): boolean {
   const osName = facts.host.os.name || facts.host.os.platform
-  if (osName) return /win/i.test(osName)
+  if (osName) return /^(?:windows|win32|win64)\b/i.test(osName)
   if (/^[a-z]:[\\/]/i.test(facts.app.path) || facts.app.path.startsWith('\\\\')) return true
   return api.launch.isWindowsPlatform()
 }
