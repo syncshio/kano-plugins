@@ -1,6 +1,6 @@
 {
   "name": "@syncshio/kano-plugin-git-mirror",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "传输层 Git 镜像加速插件，内置 ComfyUI 及常用节点极狐同步镜像并支持自定义仓库映射与 GitHub 通用加速前缀",
   "keywords": [

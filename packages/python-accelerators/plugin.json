@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "python-accelerators",
   "name": "Python 加速与常用组件",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "按执行端平台、Python 与 PyTorch/CUDA 版本自动匹配安装 Triton、SageAttention、FlashAttention、Nunchaku、InsightFace、xFormers 与 ONNX Runtime GPU 预编译包",
   "runtime": {
     "entry": "dist/entry.js",

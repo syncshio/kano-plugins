@@ -1,6 +1,6 @@
 {
   "name": "@syncshio/kano-plugin-python-accelerators",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Python AI 加速与预编译扩展包一键安装向导，联动预编译轮子仓库与启动诊断",
   "keywords": [
