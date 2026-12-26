@@ -216,3 +216,114 @@ it('progressively degrades the titlebar pill as available slot width narrows', a
     Reflect.deleteProperty(HostNode.prototype, 'parentElement')
   }
 })
+
+it('prefers the discrete primary compute GPU over a busier integrated GPU and supports manual pinning', async () => {
+  const f = fixture()
+  const panel = f.root.find((n) => n.props.role === 'dialog')!
+  f.sampleChanged({
+    ...sample,
+    gpus: [
+      {
+        id: 'amd-0',
+        name: 'AMD Radeon(TM) 780M Graphics',
+        vendor: 'amd',
+        vramUsedBytes: 5.6 * gb,
+        vramTotalBytes: 6 * gb,
+        vramUsedPercent: 93.3
+      },
+      {
+        id: 'nvidia-1',
+        name: 'NVIDIA GeForce RTX 4060 Laptop GPU',
+        vendor: 'nvidia',
+        vramUsedBytes: 1 * gb,
+        vramTotalBytes: 8 * gb,
+        vramUsedPercent: 12.5,
+        utilizationPercent: 15
+      }
+    ]
+  })
+  await nextTick()
+  expect(f.trigger.content).toBe('VRAM 1/8G · GPU 15%')
+  expect(f.trigger.props.title).toContain('RTX 4060')
+
+  await click(button(panel, '在顶栏固定显示 AMD Radeon(TM) 780M Graphics'))
+  expect(f.trigger.content).toBe('VRAM 5.6/6G')
+  await click(button(panel, '取消固定 AMD Radeon(TM) 780M Graphics，恢复自动选择'))
+  expect(f.trigger.content).toBe('VRAM 1/8G · GPU 15%')
+
+  // Same vendor: higher total VRAM discrete GPU beats a busier iGPU.
+  f.sampleChanged({
+    ...sample,
+    gpus: [
+      {
+        id: 'amd-0',
+        name: 'AMD Radeon(TM) 780M Graphics',
+        vramUsedBytes: 5.6 * gb,
+        vramTotalBytes: 6 * gb,
+        vramUsedPercent: 93.3
+      },
+      {
+        id: 'amd-1',
+        name: 'AMD Radeon RX 9070 XT',
+        vramUsedBytes: 2 * gb,
+        vramTotalBytes: 16 * gb,
+        vramUsedPercent: 12.5
+      }
+    ]
+  })
+  await nextTick()
+  expect(f.trigger.content).toBe('VRAM 2/16G')
+
+  // Switching server clears any pinned GPU selection.
+  await click(button(panel, '在顶栏固定显示 AMD Radeon(TM) 780M Graphics'))
+  expect(f.trigger.content).toBe('VRAM 5.6/6G')
+  f.sampleChanged({
+    ...sample,
+    serverId: 'other-server',
+    gpus: [
+      {
+        id: 'amd-0',
+        name: 'AMD Radeon(TM) 780M Graphics',
+        vramUsedBytes: 5.6 * gb,
+        vramTotalBytes: 6 * gb,
+        vramUsedPercent: 93.3
+      },
+      {
+        id: 'amd-1',
+        name: 'AMD Radeon RX 9070 XT',
+        vramUsedBytes: 2 * gb,
+        vramTotalBytes: 16 * gb,
+        vramUsedPercent: 12.5
+      }
+    ]
+  })
+  await nextTick()
+  expect(f.trigger.content).toBe('VRAM 2/16G')
+})
+
+it('falls back to RAM in the titlebar when detected GPUs report total VRAM without live usage', async () => {
+  const f = fixture()
+  const panel = f.root.find((n) => n.props.role === 'dialog')!
+  f.sampleChanged({
+    ...sample,
+    gpus: [
+      {
+        id: 'amd-0',
+        name: 'AMD Radeon(TM) 780M Graphics',
+        vendor: 'amd',
+        vramUsedBytes: null,
+        vramTotalBytes: 6 * gb,
+        vramUsedPercent: null
+      }
+    ]
+  })
+  await nextTick()
+  expect(f.trigger.content).toBe('RAM 16/64G')
+  expect(panel.content).toContain('AMD Radeon(TM) 780M Graphics')
+  expect(panel.content).toContain('6 GiB')
+  expect(
+    panel.find(
+      (n) => n.tag === 'meter' && n.props['aria-label'] === 'AMD Radeon(TM) 780M Graphics 显存'
+    )
+  ).toBeUndefined()
+})

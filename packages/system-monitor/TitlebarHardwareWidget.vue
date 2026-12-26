@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onScopeDispose, ref, shallowRef, useId, watch } from 'vue'
-import type { PluginApi, PluginHardwareSnapshot } from '@syncshio/kano-plugin-sdk'
+import type {
+  PluginApi,
+  PluginHardwareGpuSnapshot,
+  PluginHardwareSnapshot
+} from '@syncshio/kano-plugin-sdk'
 import { Button, CapacityMeter, Checkbox, KanoIcon } from '@syncshio/kano-plugin-sdk/host'
 import manifest from './plugin.json'
 
@@ -14,6 +18,7 @@ const availableWidth = ref(0)
 const position = ref({ top: '0px', left: '0px' })
 let slotObserver: ResizeObserver | undefined
 const snapshot = shallowRef<PluginHardwareSnapshot | null>(null)
+const pinnedGpuId = ref<string | null>(null)
 const defaults = Object.fromEntries(manifest.settings.map((field) => [field.id, field.default]))
 const settings = ref({ ...defaults })
 const refreshing = ref(false)
@@ -21,6 +26,50 @@ const saving = ref(false)
 const error = ref('')
 let settingsRevision = 0
 let disposed = false
+
+const VENDOR_PRIORITY: Record<string, number> = {
+  nvidia: 4,
+  apple: 3,
+  amd: 2,
+  intel: 1
+}
+
+function gpuVendor(card: PluginHardwareGpuSnapshot): string {
+  if (card.vendor) return card.vendor
+  const prefix = card.id.split('-')[0]?.toLowerCase()
+  if (prefix && prefix in VENDOR_PRIORITY) return prefix
+  const name = card.name.toLowerCase()
+  if (
+    name.includes('nvidia') ||
+    name.includes('geforce') ||
+    name.includes('rtx') ||
+    name.includes('gtx')
+  )
+    return 'nvidia'
+  if (name.includes('apple')) return 'apple'
+  if (name.includes('amd') || name.includes('radeon')) return 'amd'
+  if (name.includes('intel')) return 'intel'
+  return 'unknown'
+}
+
+function hasLiveGpuReading(card: PluginHardwareGpuSnapshot): boolean {
+  return (
+    card.vramUsedPercent !== null ||
+    (card.vramUsedBytes !== null && card.vramTotalBytes !== null) ||
+    card.utilizationPercent != null ||
+    card.temperatureC != null
+  )
+}
+
+function compareGpuPriority(a: PluginHardwareGpuSnapshot, b: PluginHardwareGpuSnapshot): number {
+  const vendorDiff = (VENDOR_PRIORITY[gpuVendor(b)] ?? 0) - (VENDOR_PRIORITY[gpuVendor(a)] ?? 0)
+  if (vendorDiff !== 0) return vendorDiff
+  const vramDiff = (b.vramTotalBytes ?? 0) - (a.vramTotalBytes ?? 0)
+  if (vramDiff !== 0) return vramDiff
+  const percentDiff = (b.vramUsedPercent ?? -1) - (a.vramUsedPercent ?? -1)
+  if (percentDiff !== 0) return percentDiff
+  return (b.utilizationPercent ?? -1) - (a.utilizationPercent ?? -1)
+}
 
 function applySettings(stored: Record<string, unknown>) {
   settings.value = Object.fromEntries(
@@ -32,6 +81,7 @@ function applySettings(stored: Record<string, unknown>) {
 }
 
 const hardwareObserver = api.system.observeHardware((sample) => {
+  if (sample?.serverId !== snapshot.value?.serverId) pinnedGpuId.value = null
   snapshot.value = sample
 })
 onScopeDispose(() => hardwareObserver.dispose())
@@ -54,24 +104,37 @@ void api.settings
       error.value = reason instanceof Error ? reason.message : '无法读取顶栏设置'
   })
 
+function formatGiB(bytes: number) {
+  return String(Number((bytes / 1024 ** 3).toFixed(1)))
+}
 function capacity(used: number | null, total: number | null, compact = false) {
   if (used === null || total === null) return ''
-  const format = (bytes: number) => String(Number((bytes / 1024 ** 3).toFixed(1)))
   return compact
-    ? format(used) + '/' + format(total) + 'G'
-    : format(used) + ' / ' + format(total) + ' GiB'
+    ? formatGiB(used) + '/' + formatGiB(total) + 'G'
+    : formatGiB(used) + ' / ' + formatGiB(total) + ' GiB'
+}
+function totalCapacity(total: number | null) {
+  return total === null ? '' : formatGiB(total) + ' GiB'
 }
 function percent(value: number | null | undefined) {
   return value == null ? '' : Math.round(value) + '%'
 }
 
-const gpu = computed(() =>
-  snapshot.value?.gpus.reduce(
-    (selected, current) =>
-      (current.vramUsedPercent ?? -1) > (selected.vramUsedPercent ?? -1) ? current : selected,
-    snapshot.value.gpus[0]
-  )
-)
+const measurableGpus = computed(() => snapshot.value?.gpus.filter(hasLiveGpuReading) ?? [])
+const canSelectGpu = computed(() => measurableGpus.value.length > 1)
+const gpu = computed(() => {
+  const cards = snapshot.value?.gpus ?? []
+  if (!cards.length) return undefined
+  if (pinnedGpuId.value) {
+    const pinned = cards.find((card) => card.id === pinnedGpuId.value && hasLiveGpuReading(card))
+    if (pinned) return pinned
+  }
+  const pool = measurableGpus.value.length ? measurableGpus.value : cards
+  return [...pool].sort(compareGpuPriority)[0]
+})
+function togglePinGpu(id: string) {
+  pinnedGpuId.value = pinnedGpuId.value === id ? null : id
+}
 const pressure = computed(() => {
   const usage = snapshot.value?.connected ? (gpu.value?.vramUsedPercent ?? 0) : 0
   if (usage > 92) return { dot: 'bg-danger-dot', label: '显存即将用满' }
@@ -84,8 +147,9 @@ const metricParts = computed(() => {
   if (!sample.connected) return ['已断开']
   const { showVram, showGpuUtil, showTemp, showRam } = settings.value
   const card = gpu.value
+  const hasGpuReading = !!card && hasLiveGpuReading(card)
   const parts: string[] = []
-  if (card) {
+  if (card && hasGpuReading) {
     const vram =
       capacity(card.vramUsedBytes, card.vramTotalBytes, true) || percent(card.vramUsedPercent)
     if (showVram && vram) parts.push('VRAM ' + vram)
@@ -93,12 +157,13 @@ const metricParts = computed(() => {
       parts.push('GPU ' + percent(card.utilizationPercent))
     if (showTemp && card.temperatureC != null) parts.push(Math.round(card.temperatureC) + '°C')
   }
-  if (showRam || (!card && (showVram || showGpuUtil || showTemp))) {
+  if (showRam || (!hasGpuReading && (showVram || showGpuUtil || showTemp))) {
     const ram =
       capacity(sample.memory.usedBytes, sample.memory.totalBytes, true) ||
       percent(sample.memory.usedPercent)
     if (ram) parts.push('RAM ' + ram)
-    else if (!card && sample.cpuPercent !== null) parts.push('CPU ' + percent(sample.cpuPercent))
+    else if (!hasGpuReading && sample.cpuPercent !== null)
+      parts.push('CPU ' + percent(sample.cpuPercent))
   }
   return parts
 })
@@ -257,17 +322,35 @@ async function manageServers() {
       <template v-else>
         <p v-if="!snapshot.connected" class="kano-field-hint">执行端已断开，显示最近一次读数</p>
         <div v-for="card in snapshot.gpus" :key="card.id" class="space-y-1.5">
-          <h3 class="kano-field-label break-words">{{ card.name }}</h3>
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="kano-field-label min-w-0 break-words">{{ card.name }}</h3>
+            <Button
+              v-if="canSelectGpu && hasLiveGpuReading(card)"
+              size="small"
+              text
+              severity="secondary"
+              :icon="pinnedGpuId === card.id ? 'i-lucide-pin-off' : 'i-lucide-pin'"
+              :aria-pressed="pinnedGpuId === card.id"
+              :aria-label="
+                pinnedGpuId === card.id
+                  ? '取消固定 ' + card.name + '，恢复自动选择'
+                  : '在顶栏固定显示 ' + card.name
+              "
+              :title="pinnedGpuId === card.id ? '取消固定，恢复自动选择' : '固定到顶栏'"
+              class="shrink-0"
+              :class="pinnedGpuId === card.id ? '!text-text-base' : 'text-text-muted'"
+              @click="togglePinGpu(card.id)"
+            />
+          </div>
           <div
-            v-if="
-              card.vramUsedPercent !== null ||
-              (card.vramUsedBytes !== null && card.vramTotalBytes !== null)
-            "
+            v-if="card.vramUsedPercent !== null || card.vramTotalBytes !== null"
             class="flex justify-between gap-2 text-xs text-text-secondary"
           >
             <span>显存</span
             ><span>{{
-              capacity(card.vramUsedBytes, card.vramTotalBytes) || percent(card.vramUsedPercent)
+              capacity(card.vramUsedBytes, card.vramTotalBytes) ||
+              percent(card.vramUsedPercent) ||
+              totalCapacity(card.vramTotalBytes)
             }}</span>
           </div>
           <CapacityMeter
